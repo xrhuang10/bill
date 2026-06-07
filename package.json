@@ -1,0 +1,16 @@
+{
+  "name": "bill",
+  "private": true,
+  "workspaces": [
+    "public",
+    "app"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "ci": "npm run typecheck && npm run lint"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

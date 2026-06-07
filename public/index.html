@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Bill — split the bill by just texting about it</title>
+<meta name="description" content="Bill is a friendly AI duck that lives in your iMessage group chat and splits expenses in plain English. No app, no sign-up." />
+<link rel="icon" href="assets/img/duck-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/bill.css" />
+<style>
+  /* loading splash */
+  #boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--paper);z-index:9999;transition:opacity .4s}
+  #boot.gone{opacity:0;pointer-events:none}
+  #boot img{width:78px;animation:boot-bob 2.2s ease-in-out infinite}
+  @keyframes boot-bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+  #boot .bar{width:120px;height:3px;border-radius:4px;background:var(--rule);overflow:hidden}
+  #boot .bar i{display:block;height:100%;width:40%;border-radius:4px;background:var(--accent);animation:load 1.1s ease-in-out infinite}
+  @keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
+  .boot-err{padding:28px;margin:40px auto;max-width:760px;font-family:var(--mono);font-size:13px;color:#b3402a;white-space:pre-wrap;background:#fff;border:1px solid var(--rule);border-radius:14px}
+</style>
+</head>
+<body>
+<div id="boot"><img src="assets/img/duck-logo.png" alt="Bill" /><div class="bar"><i></i></div></div>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script>
+// Bill is written in React + TypeScript (TSX). We fetch the .tsx sources,
+// concatenate them into one module-scope, transpile once with Babel
+// (typescript + react presets), and evaluate.
+const BILL_FILES = [
+  'tweaks-panel.jsx',
+  'src/data.tsx',
+  'src/imessage.tsx',
+  'src/components.tsx',
+  'src/sections1.tsx',
+  'src/sections2.tsx',
+  'src/app.tsx',
+];
+(async () => {
+  try {
+    const parts = [];
+    for (const f of BILL_FILES) {
+      const res = await fetch(f + '?v=' + Date.now());
+      if (!res.ok) throw new Error('Could not load ' + f + ' (HTTP ' + res.status + ')');
+      parts.push('\n/* ===== ' + f + ' ===== */\n' + (await res.text()));
+    }
+    const src = parts.join('\n');
+    const out = Babel.transform(src, {
+      filename: 'bill.tsx',
+      presets: [['typescript', { isTSX: true, allExtensions: true }], 'react'],
+    }).code;
+    (0, eval)(out);
+    const boot = document.getElementById('boot');
+    if (boot) { boot.classList.add('gone'); setTimeout(() => boot.remove(), 450); }
+  } catch (err) {
+    console.error(err);
+    const boot = document.getElementById('boot');
+    if (boot) boot.remove();
+    document.getElementById('root').innerHTML =
+      '<div class="boot-err"><b>Build error</b>\n\n' + (err && err.message ? err.message : err) +
+      (err && err.stack ? '\n\n' + err.stack.split('\n').slice(0, 6).join('\n') : '') + '</div>';
+  }
+})();
+</script>
+</body>
+</html>
