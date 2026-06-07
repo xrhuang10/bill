@@ -13,7 +13,7 @@ const ICO: Record<IcoName, React.ReactNode> = {
   chat: <path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 9 9 0 0 1-3.9-.9L3 20l1.1-3.4A8.4 8.4 0 1 1 21 11.5Z" />,
   check: <path d="m20 6-11 11-5-5" />,
 };
-const Ico: React.FC<{ n: IcoName; fill?: boolean } & React.SVGProps<SVGSVGElement>> = ({ n, fill, ...r }) => (
+const Ico: React.FC<{ n: IcoName; fill?: boolean } & Omit<React.SVGProps<SVGSVGElement>, 'fill'>> = ({ n, fill, ...r }) => (
   <svg viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke={fill ? 'none' : 'currentColor'}
        strokeWidth={fill ? 0 : 1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...r}>{ICO[n]}</svg>
 );
